@@ -1,0 +1,89 @@
+---
+title: "Platform Vision: Reliable Health Information for Everyone"
+sidebarTitle: "Vision"
+description: "The mission, vision, and strategic purpose of the SSA Health Platform for the Jurisdicción Sanitaria de Huejutla de Reyes."
+---
+
+This document establishes the foundational vision of the SSA Health Platform — the institutional CMS built for the Jurisdicción Sanitaria de Huejutla de Reyes, Hidalgo. It is not an introduction. It is the permanent strategic contract that governs every architectural, design, and content decision made throughout the project lifecycle. All subsequent documents — scope, domain model, architecture, database schema, and implementation — derive their direction from what is written here. If a technical decision cannot be traced back to the mission and vision stated below, it requires formal justification before it is approved.
+
+---
+
+## The Problem
+
+The Jurisdicción Sanitaria de Huejutla de Reyes currently has no institutional digital portal. There is no single authoritative place where the population can find official, up-to-date health information published by the jurisdiction itself.
+
+As a result, health communication today is fragmented and informal:
+
+- Health information is **scattered across social media** channels that the institution does not fully control.
+- There is **no centralized knowledge repository** — institutional documents, disease guides, campaign materials, and historical records exist in isolation, often inaccessible to the public.
+- **Content creation and distribution have no formal process** — there is no workflow, no approval chain, no audit trail, and no consistent publication standard.
+- Official information competes with misinformation on the same platforms, with no clear signal to the population about what is authoritative.
+
+The absence of an institutional platform is not merely a technical gap. It is a public health risk. When people cannot find reliable health information from the institution responsible for their health, they turn to unreliable sources. The SSA Health Platform exists to close this gap permanently.
+
+---
+
+## Mission
+
+> Garantizar que la población tenga acceso oportuno a información oficial, confiable, clara y comprensible sobre salud pública utilizando los canales de comunicación más relevantes.
+
+**English translation:** *Guarantee that the population has timely access to official, reliable, clear, and comprehensible public health information through the most relevant communication channels.*
+
+The mission defines the institution's commitment to the population it serves. Three obligations follow from it directly:
+
+1. **Timeliness** — information must be published when it is needed, not after the window of relevance has closed.
+2. **Reliability** — only official, verified information may be published under the institution's name.
+3. **Clarity and comprehensibility** — information must be written and formatted so that the general population — not only health professionals — can understand and act on it.
+
+Every feature of the platform exists to fulfil one or more of these three obligations.
+
+---
+
+## Vision
+
+> Convertirse en la principal plataforma digital de comunicación y educación para la salud de la Jurisdicción Sanitaria, centralizando el conocimiento institucional y distribuyéndolo mediante los canales utilizados por la población para fortalecer la prevención y el cuidado de la salud.
+
+**English translation:** *Become the primary digital platform for health communication and education of the Jurisdicción Sanitaria, centralizing institutional knowledge and distributing it through the channels the population actually uses, in order to strengthen prevention and health care.*
+
+The vision describes the state the platform aims to reach — not in the next sprint, but over a ten-year horizon. Two structural goals are embedded in this statement:
+
+- **Centralization** — all institutional health knowledge must converge into a single, authoritative source of truth. The platform is not one channel among many; it is the origin from which all other channels receive their content.
+- **Distribution** — centralization alone is insufficient. Knowledge must reach the population through the channels they already use: social media, search engines, messaging platforms, and direct web access. The architecture must support distributing content outward to any channel without compromising the integrity of the source.
+
+---
+
+## Core Objective
+
+<Note>
+  **The single objective that everything serves: Publish reliable information.**
+
+  The CMS, the AI chatbot, the search engine, the social media publisher, the historical timeline, and the multimedia library all exist to support this one capacity. If a feature does not contribute — directly or indirectly — to publishing reliable information, it does not belong in the product.
+</Note>
+
+---
+
+## Expected Impact (10-Year Horizon)
+
+The product team and institutional stakeholders have defined four measurable outcomes to be achieved within ten years of the platform's launch:
+
+- **A better-informed population.** Citizens in the jurisdiction will be able to find accurate, official health guidance without depending on unverified third-party sources.
+- **Broader reach for preventive campaigns.** Health campaigns will reach a significantly larger share of the target population by leveraging digital channels with structured, reusable content.
+- **Official information delivered through the population's actual channels.** The platform's architecture ensures that institutional content is distributed wherever people already consume information — not only on a portal they must actively seek out.
+- **Recognition as a trusted source.** Over time, consistent publication of reliable, comprehensible content will establish the Jurisdicción Sanitaria's platform as the authoritative reference for public health information in the region.
+
+---
+
+## Architectural Decisions Derived from Vision
+
+The vision document is not merely aspirational. It directly produces a set of immutable architectural decisions that must be respected throughout all future phases of the project. These decisions were formally ratified at the close of Phase 01.
+
+| ID | Decision | Rationale |
+|----|----------|-----------|
+| **DA-001** | The documentation is part of the product. | A platform built to manage and preserve institutional knowledge must itself be governed by rigorous documentation practices. The docs are not a deliverable alongside the product — they are integral to it. |
+| **DA-002** | The official documentation is the sole source of truth. | Decisions made in chat sessions, verbal agreements, or informal notes are not authoritative. Every decision must be captured in the documentation before it governs any implementation. |
+| **DA-003** | Institutional knowledge is the system's primary asset. | The platform's value is not its technology stack. It is the health knowledge it preserves and distributes. Technology serves the knowledge, not the other way around. |
+| **DA-004** | Technology is a means of managing and distributing knowledge. | No architectural or technology decision may be justified on grounds of technical elegance alone. Every decision must serve the mission of publishing reliable health information. |
+| **DA-005** | Communication channels are distribution mechanisms — never the official source. | Social media, messaging platforms, and third-party channels receive content from the platform. They are not the origin. The platform is always the canonical source. |
+| **DA-006** | All future decisions must maintain consistency with the Project Charter, Architecture Guide, Vision, Scope, and Product Principles. | Architectural drift begins when individual decisions are made without reference to the foundation. This rule prevents that drift. |
+| **DA-007** | Personas represent roles within the institutional knowledge ecosystem — not demographic profiles. | The relevant distinction for this platform is what a user does with information (creates it, approves it, consumes it), not who they are demographically. |
+| **DA-008** | Organizational Actors represent institutions, not individual users. | Entities such as the Secretaría de Salud de Hidalgo, the OMS, and local governments are modeled as organizational actors — sources and partners in the knowledge ecosystem — not as user personas. |

@@ -1,0 +1,164 @@
+---
+title: "File Storage Architecture: Local and Cloud Providers"
+sidebarTitle: "Storage"
+description: "How the SSA Health Platform abstracts file storage behind a StorageProvider interface, supporting local filesystem, S3, Azure Blob, and Google Cloud Storage."
+---
+
+From the first day of development, the SSA Health Platform treats file storage as an external dependency — not a built-in capability. By routing all file operations through a `StorageProvider` interface, the platform eliminates vendor lock-in at the infrastructure level: a developer running the system locally uses the filesystem; a production deployment in AWS uses S3; a future migration to Azure changes a single environment variable, not a single line of business logic. The Multimedia Module, CMS, and any other module that handles files are completely unaware of where or how files are physically stored. This separation is enforced as an architectural constraint, not merely a convention.
+
+## StorageProvider Interface
+
+All file operations in the platform go through the `StorageProvider` interface. No service, controller, or domain class is permitted to access the filesystem, an AWS SDK, or any cloud storage client directly. The interface is injected via NestJS dependency injection, making providers interchangeable and individually testable.
+
+```typescript
+interface StorageProvider {
+  /**
+   * Upload a file and return the public-accessible URL or storage path.
+   * @param file  The incoming multipart file from Multer
+   * @param path  The desired storage path (e.g. "media/images/2024/photo.jpg")
+   */
+  upload(file: Express.Multer.File, path: string): Promise<string>;
+
+  /**
+   * Permanently delete a file from the storage backend.
+   * @param path  The storage path returned by upload()
+   */
+  delete(path: string): Promise<void>;
+
+  /**
+   * Resolve a storage path to a publicly accessible URL.
+   * @param path  The storage path returned by upload()
+   */
+  getUrl(path: string): string;
+}
+```
+
+<Note>
+  The `upload` method returns the canonical storage path for the file. That path is stored in the database and later passed to `getUrl()` to generate the public URL. This two-step design ensures URLs can be regenerated (e.g., after migrating providers) without touching the stored path.
+</Note>
+
+## Available Providers
+
+The platform ships with four concrete implementations of `StorageProvider`. The active provider is selected at startup based on the `STORAGE_DRIVER` environment variable.
+
+| Provider | Use Case | Config Key |
+|----------|----------|------------|
+| `LocalStorageProvider` | Development, on-premise deployments | `STORAGE_DRIVER=local` |
+| `S3StorageProvider` | AWS production environments | `STORAGE_DRIVER=s3` |
+| `AzureBlobStorageProvider` | Azure production environments | `STORAGE_DRIVER=azure` |
+| `GCSStorageProvider` | Google Cloud production environments | `STORAGE_DRIVER=gcs` |
+
+<CardGroup cols={2}>
+  <Card title="LocalStorageProvider" icon="hard-drive">
+    Writes files to the local filesystem under the configured path. Suitable for local development and on-premise servers where cloud storage is not available. Files are served as static assets by NestJS.
+  </Card>
+  <Card title="S3StorageProvider" icon="aws">
+    Uploads files to an Amazon S3 bucket using the AWS SDK. Supports presigned URLs, lifecycle policies, and CloudFront CDN integration. The recommended provider for AWS-hosted deployments.
+  </Card>
+  <Card title="AzureBlobStorageProvider" icon="microsoft">
+    Stores files in an Azure Blob Storage container using the Azure SDK. Compatible with Azure CDN and managed identity authentication. Use for deployments in the Azure ecosystem.
+  </Card>
+  <Card title="GCSStorageProvider" icon="google">
+    Uploads files to a Google Cloud Storage bucket using a service account key file. Compatible with Cloud CDN and Workload Identity Federation. Use for deployments on Google Cloud Platform.
+  </Card>
+</CardGroup>
+
+## Configuration
+
+Each provider is configured exclusively through environment variables. Only the variables for the active `STORAGE_DRIVER` need to be present.
+
+```env
+# ── Local filesystem ────────────────────────────────────────────
+STORAGE_DRIVER=local
+STORAGE_LOCAL_PATH=./uploads
+
+# ── Amazon S3 ───────────────────────────────────────────────────
+STORAGE_DRIVER=s3
+STORAGE_S3_BUCKET=ssa-media
+STORAGE_S3_REGION=us-east-1
+STORAGE_S3_ACCESS_KEY=...
+STORAGE_S3_SECRET_KEY=...
+
+# ── Azure Blob Storage ──────────────────────────────────────────
+STORAGE_DRIVER=azure
+STORAGE_AZURE_CONTAINER=ssa-media
+STORAGE_AZURE_CONNECTION_STRING=...
+
+# ── Google Cloud Storage ────────────────────────────────────────
+STORAGE_DRIVER=gcs
+STORAGE_GCS_BUCKET=ssa-media
+STORAGE_GCS_KEY_FILE=/path/to/service-account.json
+```
+
+<Warning>
+  Never commit storage credentials to version control. All secrets must be managed through environment variables or a secrets manager (e.g., AWS Secrets Manager, Azure Key Vault, or Google Secret Manager).
+</Warning>
+
+## File Deduplication
+
+The Multimedia Module ensures that the same file is never stored twice, regardless of how many times it is uploaded. Before persisting any incoming file, the system computes a content hash (SHA-256) of the file's binary data and checks the `MediaAsset` table for an existing record with that hash.
+
+<Steps>
+  <Step title="File arrives">
+    A multipart upload request reaches the Multimedia Module endpoint. The file is held in memory by Multer — it has not been written to storage yet.
+  </Step>
+  <Step title="Hash computed">
+    The service computes a SHA-256 hash of the file buffer. This hash uniquely identifies the file's content, independent of its filename or upload metadata.
+  </Step>
+  <Step title="Duplicate check">
+    The repository queries `MediaAsset` for a record where `hash = computedHash AND deletedAt IS NULL`. If a match is found, the existing `MediaAsset` ID is returned immediately.
+  </Step>
+  <Step title="Store if new">
+    If no duplicate exists, the file is passed to the `StorageProvider.upload()` method, a new `MediaAsset` record is created, and the new ID is returned.
+  </Step>
+</Steps>
+
+<Tip>
+  Because deduplication works at the content level, renaming a file before re-uploading it will still correctly detect the duplicate. Two files with different names but identical content are treated as one asset.
+</Tip>
+
+## Supported File Types
+
+The platform accepts the following file types through the Multimedia Module. Uploads outside this list are rejected with a `422 Unprocessable Entity` response before reaching the storage layer.
+
+| Category | Formats |
+|----------|---------|
+| **Images** | JPEG, PNG, WebP, SVG |
+| **Videos** | MP4, WebM |
+| **Documents** | PDF |
+| **Audio** | MP3, WAV, OGG |
+
+<Note>
+  MIME type validation is performed server-side on the binary content of the file, not on the filename extension. Renaming a `.exe` to `.jpg` will not bypass validation.
+</Note>
+
+## Usage in Modules
+
+Modules that need to handle files declare a dependency on `StorageProvider` in their NestJS module definition and inject it into the relevant service:
+
+```typescript
+// Example: using StorageProvider inside a service
+@Injectable()
+export class MultimediaService {
+  constructor(
+    private readonly storageProvider: StorageProvider,
+    private readonly mediaAssetRepository: MediaAssetRepository,
+  ) {}
+
+  async uploadFile(file: Express.Multer.File): Promise<MediaAsset> {
+    // Deduplication check happens here before calling storageProvider
+    const storagePath = await this.storageProvider.upload(file, `media/${file.originalname}`);
+    return this.mediaAssetRepository.create({ path: storagePath });
+  }
+}
+```
+
+<Warning>
+  Never access storage directly in services or controllers. Always inject and use the `StorageProvider` interface. Direct calls to `fs`, `@aws-sdk/client-s3`, or any cloud SDK bypass the abstraction layer and break provider portability.
+</Warning>
+
+## Related Pages
+
+- [Multimedia Module](/modules/multimedia) — How `MediaAsset` records are managed and reused across content
+- [Architecture Overview](/architecture/overview) — Where storage fits in the modular monolith
+- [Deployment](/dev/deployment) — Configuring storage providers in production environments

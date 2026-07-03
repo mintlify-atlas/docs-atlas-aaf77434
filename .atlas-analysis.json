@@ -1,0 +1,122 @@
+{
+  "projectType": "saas",
+  "projectName": "SSA Health Platform",
+  "projectDescription": "A specialized CMS and communication platform for the Jurisdicción Sanitaria de Huejutla de Reyes that manages, publishes, and distributes official public health information across institutional channels and social media.",
+  "theme": "luma",
+  "primaryColor": "#1565C0",
+  "lightColor": "#E3F2FD",
+  "darkColor": "#0D47A1",
+  "navigation": {
+    "tabs": [
+      {
+        "tab": "Overview",
+        "groups": [
+          {
+            "group": "Get Started",
+            "pages": [
+              "introduction",
+              "quickstart",
+              "architecture-overview"
+            ]
+          },
+          {
+            "group": "Product",
+            "pages": [
+              "product/vision",
+              "product/scope",
+              "product/principles",
+              "product/personas"
+            ]
+          }
+        ]
+      },
+      {
+        "tab": "Architecture",
+        "groups": [
+          {
+            "group": "Design",
+            "pages": [
+              "architecture/overview",
+              "architecture/modules",
+              "architecture/domain-model"
+            ]
+          },
+          {
+            "group": "Security & Data",
+            "pages": [
+              "architecture/authentication",
+              "architecture/database",
+              "architecture/storage"
+            ]
+          }
+        ]
+      },
+      {
+        "tab": "Modules",
+        "groups": [
+          {
+            "group": "Core CMS",
+            "pages": [
+              "modules/cms-overview",
+              "modules/content-types",
+              "modules/multimedia"
+            ]
+          },
+          {
+            "group": "Features",
+            "pages": [
+              "modules/timeline",
+              "modules/social-media",
+              "modules/chatbot"
+            ]
+          }
+        ]
+      },
+      {
+        "tab": "Developer Guide",
+        "groups": [
+          {
+            "group": "Stack & Setup",
+            "pages": [
+              "dev/stack",
+              "dev/conventions",
+              "dev/testing"
+            ]
+          },
+          {
+            "group": "API & Deployment",
+            "pages": [
+              "dev/api-conventions",
+              "dev/deployment"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "keyFeatures": [
+    "Content Management System (CMS) for news, diseases, campaigns, programs, events, FAQs, and institutional information",
+    "Centralized Multimedia Module for images, videos, PDFs, and audio with no file duplication",
+    "Historical Timeline with administrable events linked to multimedia",
+    "AI-powered Chatbot using RAG (Retrieval Augmented Generation) backed by pgvector and PostgreSQL",
+    "Social Media Publishing via adapter pattern for Facebook, Instagram, X, TikTok, and YouTube",
+    "Robust Authentication with JWT, Refresh Tokens, HttpOnly Cookies, and Argon2 password hashing",
+    "Clean Architecture with Modular Monolith, DDD Lite, SOLID principles",
+    "Cloud-Ready deployment prepared for S3, Azure Blob, and GCS storage backends"
+  ],
+  "publicApiSurface": [
+    "POST /auth/login",
+    "POST /auth/logout",
+    "POST /auth/refresh",
+    "GET  /content (paginated list of all content types)",
+    "POST /content (create news, campaigns, diseases, events, etc.)",
+    "GET  /content/:id",
+    "PUT  /content/:id",
+    "DELETE /content/:id",
+    "POST /multimedia/upload",
+    "GET  /multimedia",
+    "GET  /timeline",
+    "POST /social/publish",
+    "POST /chatbot/query"
+  ]
+}

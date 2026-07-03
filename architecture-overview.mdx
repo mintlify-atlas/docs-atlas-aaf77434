@@ -1,0 +1,149 @@
+---
+title: "SSA Platform Architecture: Clean Modular Monolith"
+sidebarTitle: "Architecture Overview"
+description: "Overview of the SSA Health Platform's Clean Architecture, Modular Monolith structure, DDD Lite approach, and the quality priorities that guide every decision."
+---
+
+The SSA Health Platform is architected as a **Clean Modular Monolith** — a single deployable unit where each feature area lives in a fully self-contained module, with hard boundaries enforced between them. This design was chosen deliberately: it gives the platform the operational simplicity of a monolith (single deployment, shared database, straightforward debugging) while preserving the structural discipline needed for a system that must be maintained and extended over a decade by staff and teams who may change over time. Every architectural decision starts from domain understanding, not from framework convenience — code is never written until the problem, the domain, and the interfaces are clearly defined.
+
+## Architectural Principles
+
+The platform applies the following software engineering principles across every layer of the stack, without exception.
+
+<Accordion title="Clean Architecture">
+  The system is organized into concentric layers: Domain → Application → Infrastructure → Interface. Dependencies only point inward — domain logic never imports from NestJS, Prisma, or any HTTP framework. This ensures the core business rules can be tested in isolation and remain stable as infrastructure evolves.
+</Accordion>
+
+<Accordion title="SOLID">
+  - **Single Responsibility:** Each class has one reason to change. Controllers handle HTTP. Services own business logic. Repositories own data access.
+  - **Open/Closed:** Modules are open for extension (new content types, new social adapters) and closed for modification of existing core logic.
+  - **Liskov Substitution:** All storage drivers, social adapters, and repository implementations are interchangeable behind their interfaces.
+  - **Interface Segregation:** Interfaces are narrow and role-specific — no module is forced to depend on methods it does not use.
+  - **Dependency Inversion:** High-level modules depend on abstractions (`StorageProvider`, `SocialPublisher`, `ContentRepository`), never on concrete implementations.
+</Accordion>
+
+<Accordion title="DRY and KISS">
+  Logic is never duplicated. If two modules need the same behavior, it is extracted to a shared service or utility — not copy-pasted. Simple, standard solutions are always preferred over clever ones. Readability takes priority over brevity.
+</Accordion>
+
+<Accordion title="Separation of Concerns">
+  The NestJS layer rule is strict: **no business logic in Controllers**. Controllers validate HTTP input and delegate immediately to Services. Services own all domain rules. Repositories own all data access. This boundary is enforced through code review and testing — a Service method that touches `req` or `res` objects is a defect.
+</Accordion>
+
+<Accordion title="DDD Lite">
+  The platform uses Domain-Driven Design pragmatically. It applies Entities, Value Objects, Aggregates, and bounded module ownership without the full overhead of CQRS or event sourcing. The Ubiquitous Language of the domain (Content, Publication, Campaign, Event, Multimedia Asset) is used consistently in code, documentation, and team communication.
+</Accordion>
+
+<Accordion title="Modular Monolith">
+  Each module is a fully self-contained vertical slice of the application. A module contains its own Controller, Service, Repository, DTOs, Entities, Validators, and Tests. Modules do not import from each other's internal files — all inter-module communication happens exclusively through publicly exported services or interfaces. This structure makes the platform ready to extract individual modules as microservices if that need ever arises.
+</Accordion>
+
+## Quality Priority Order
+
+When implementation decisions involve a trade-off, this ordered list resolves the conflict. A property higher on the list always wins over a property lower on it.
+
+1. **Security** — Authentication, authorization, input validation, and sanitization are non-negotiable on every endpoint. Never trust client-supplied data.
+2. **Correctness** — The platform publishes official health information. Wrong output is never acceptable, even if correct output is slower or more complex.
+3. **Maintainability** — Code is written to be read and modified by future engineers who may have no context of the original implementation.
+4. **Scalability** — The architecture must accommodate growth in content volume, user load, and new module types without structural rewrites.
+5. **Performance** — Queries must be optimized, images lazy-loaded, lists paginated, and caches applied — but only after correctness and maintainability are satisfied.
+6. **Developer experience** — Tooling, conventions, and automation that make development pleasant are valuable, but never at the cost of the properties above.
+
+## Module Boundaries
+
+All inter-module communication happens through public services or interfaces. Modules never import internal files from one another. This boundary is the structural guarantee that allows any module to be modified, tested, or eventually extracted without cascading changes across the codebase.
+
+```
+┌─────────────────────────────────────────────┐
+│              SSA Platform                   │
+│                                             │
+│  Auth Module         (identity & access)    │
+│  Admin Module        (config & audit)       │
+│  CMS Module          ← Core domain          │
+│  Multimedia Module   (media library)        │
+│  Timeline Module     (historical events)    │
+│  Social Module       (publication adapters) │
+│  Chatbot Module      (RAG + pgvector)       │
+│                                             │
+│  All communication: public services only    │
+└─────────────────────────────────────────────┘
+```
+
+Each module follows this internal structure:
+
+| File type | Responsibility |
+|---|---|
+| `*.controller.ts` | HTTP routing and input delegation only |
+| `*.service.ts` | All business logic and domain rules |
+| `*.repository.ts` | All database access via Prisma |
+| `*.dto.ts` | Input/output shape validation with Zod or class-validator |
+| `*.entity.ts` | Domain entity definitions |
+| `*.validator.ts` | Custom validation logic |
+| `*.spec.ts` | Unit and integration tests |
+
+## Domain Model
+
+The entire domain of the SSA Health Platform revolves around a single central concept: **Content**. Every type of information the jurisdiction publishes is a specialization of a shared Content base — this is not a coincidence of implementation but a deliberate domain decision reflecting how health authorities actually think about their publications.
+
+All content types derive from a common Content base entity that captures shared fields — identifier, title, publication status, author, timestamps, soft-delete markers, and multimedia associations:
+
+```
+Content (base)
+├── News            (noticias)
+├── Disease         (enfermedades)
+├── Campaign        (campañas)
+├── Program         (programas)
+├── Event           (eventos)
+├── Announcement    (comunicados / avisos)
+├── Infographic     (infografías)
+├── Document        (documentos)
+├── FAQ             (preguntas frecuentes)
+└── Institutional   (información institucional)
+```
+
+Every database table inherits the following audit columns, enforced via Prisma schema:
+
+| Column | Purpose |
+|---|---|
+| `id` | Primary key |
+| `createdAt` | Record creation timestamp |
+| `updatedAt` | Last modification timestamp |
+| `deletedAt` | Soft delete marker (null = active) |
+| `createdBy` | User ID of creator |
+| `updatedBy` | User ID of last editor |
+
+Soft delete is the default deletion strategy. Hard deletes require explicit justification.
+
+## Development Methodology
+
+The platform follows a strict phase-ordered development methodology. No code is written until the domain and architecture decisions for that phase are documented and finalized. This is not optional process overhead — it is the mechanism that keeps business intent, domain design, and implementation aligned over time.
+
+The mandated order is:
+
+```
+Vision → Scope → Domain → Architecture → Database → API → Implementation
+```
+
+Applied to each feature:
+
+1. **Understand the domain** — What problem does this solve? What are the real-world entities and rules?
+2. **Design the solution** — What is the right abstraction? What are the module boundaries?
+3. **Define interfaces** — What are the public contracts? What do DTOs look like?
+4. **Implement** — Write the code, following all conventions.
+5. **Test** — Unit tests first, then integration tests.
+6. **Document** — Update architecture and API documentation to reflect the change.
+
+<Note>
+  The architecture roadmap tracks the status of each phase (Foundation, Product, Domain, Architecture, Database, API, Frontend, Backend, AI, DevOps). New implementation work is not started until the preceding phase is at Baseline status.
+</Note>
+
+## Further Reading
+
+Explore the deeper documentation to understand each layer of the platform in detail:
+
+- [Architecture Design](/architecture/overview) — Detailed layer diagrams, ADRs, and dependency rules
+- [Module Reference](/architecture/modules) — Per-module API, service contracts, and data flow
+- [Domain Model](/architecture/domain-model) — Ubiquitous language, entity definitions, and business rules
+- [Authentication Architecture](/architecture/authentication) — JWT flow, refresh token rotation, and role-based access control
+- [Database Schema](/architecture/database) — ERD, Prisma schema conventions, and migration strategy
+- [Storage Architecture](/architecture/storage) — StorageProvider interface and cloud adapter configuration

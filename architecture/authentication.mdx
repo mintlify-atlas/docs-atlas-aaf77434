@@ -1,0 +1,187 @@
+---
+title: "Authentication and Authorization in the SSA Platform"
+sidebarTitle: "Authentication"
+description: "How the SSA Health Platform implements JWT-based authentication with Refresh Tokens, HttpOnly Cookies, Argon2 hashing, and role-based access control."
+---
+
+Security is the highest-priority quality attribute in the SSA Health Platform. Before any business logic executes, every endpoint validates three things in strict order: that the requester is who they claim to be (authentication), that they are allowed to perform the requested action (authorization), and that the data they have submitted is well-formed and safe (DTO validation and sanitization). This layered defense ensures that no unsafe input ever reaches service or domain code, and that no unauthorized actor can invoke a protected operation.
+
+## Token Strategy
+
+The platform uses a dual-token strategy to balance security with usability. Short-lived access tokens limit the blast radius of a compromised credential, while longer-lived refresh tokens allow sessions to persist without forcing users to re-enter their passwords repeatedly.
+
+<CardGroup cols={3}>
+  <Card title="Access Token" icon="key">
+    A signed JWT with a **15-minute expiry**. Contains the user's ID and assigned roles. Signed with `JWT_SECRET`. Sent in the `Authorization: Bearer` header on every request.
+  </Card>
+  <Card title="Refresh Token" icon="arrows-rotate">
+    A longer-lived JWT with a **7-day expiry**. Used exclusively to obtain a new access token when the current one expires. Never exposed to JavaScript — stored only in an HttpOnly cookie.
+  </Card>
+  <Card title="HttpOnly Cookie" icon="shield-halved">
+    The refresh token is delivered and stored as an **HttpOnly cookie**, making it invisible to browser JavaScript. This is the primary defense against XSS-based token theft.
+  </Card>
+</CardGroup>
+
+<Note>
+  Access tokens travel in request headers; refresh tokens travel only in HttpOnly cookies. These two channels should never be mixed.
+</Note>
+
+## Password Security
+
+User passwords are hashed using **Argon2**, a memory-hard algorithm and winner of the Password Hashing Competition. Argon2 is designed to be computationally expensive for attackers even with specialized hardware, making brute-force and rainbow-table attacks impractical.
+
+<Steps>
+  <Step title="Receive password">
+    The raw password arrives over HTTPS in the request body. It is never written to any log or persisted in plaintext.
+  </Step>
+  <Step title="Hash with Argon2">
+    NestJS calls Argon2 to produce a salted, memory-hard hash. The salt is embedded in the hash output automatically.
+  </Step>
+  <Step title="Store hash only">
+    Only the Argon2 hash is persisted in the `users` table. The original password is discarded immediately after hashing.
+  </Step>
+  <Step title="Verify on login">
+    At login time, Argon2 re-hashes the submitted password and compares it to the stored hash in constant time, preventing timing-based attacks.
+  </Step>
+</Steps>
+
+<Warning>
+  Passwords must never be stored in plaintext, echoed in API responses, or written to application logs under any circumstances.
+</Warning>
+
+## Auth Endpoints
+
+The Authentication Module exposes three public endpoints. All other endpoints in the platform require a valid access token.
+
+### Login
+
+Authenticates a user with their email and password. On success, returns a signed access token in the response body and sets the refresh token as an HttpOnly cookie.
+
+```http
+POST /auth/login
+Content-Type: application/json
+
+{
+  "email": "admin@ssa.gob.mx",
+  "password": "yourpassword"
+}
+```
+
+**Success response — `200 OK`:**
+
+```json
+{
+  "accessToken": "eyJ...",
+  "user": {
+    "id": "uuid",
+    "email": "admin@ssa.gob.mx",
+    "roles": ["admin"]
+  }
+}
+```
+
+The refresh token is automatically set as an `HttpOnly` cookie named `refresh_token`. The client does not need to handle it explicitly.
+
+### Refresh
+
+Accepts the refresh token cookie and issues a new access token. No request body is required — the browser sends the cookie automatically.
+
+```http
+POST /auth/refresh
+```
+
+**Success response — `200 OK`:**
+
+```json
+{
+  "accessToken": "eyJ..."
+}
+```
+
+<Tip>
+  Clients should call `/auth/refresh` whenever a request returns `401 Unauthorized`. Use an Axios response interceptor or TanStack Query's `onError` callback to handle this automatically.
+</Tip>
+
+### Logout
+
+Clears the refresh token cookie server-side, invalidating the session. The client should also discard the access token from memory.
+
+```http
+POST /auth/logout
+```
+
+**Success response — `200 OK`:**
+
+```json
+{
+  "message": "Logged out successfully"
+}
+```
+
+## Authorization
+
+Authentication confirms identity; authorization confirms permission. Every request passes through this pipeline before reaching business logic:
+
+<Steps>
+  <Step title="Authentication Guard">
+    Validates the JWT signature and expiry. Attaches the decoded user payload to the request context. Rejects with `401` if the token is missing, expired, or tampered.
+  </Step>
+  <Step title="Authorization Guard">
+    Checks the user's roles against the roles required by the route decorator. Rejects with `403` if the user lacks the required role.
+  </Step>
+  <Step title="DTO Validation Pipe">
+    `class-validator` decorators on the DTO class validate shape, type, length, and format constraints. Rejects with `400` if validation fails.
+  </Step>
+  <Step title="Sanitization">
+    String inputs are sanitized to strip script tags and other dangerous characters before being passed to the service layer.
+  </Step>
+</Steps>
+
+The platform defines three roles:
+
+| Role | Permissions |
+|------|-------------|
+| `admin` | Full access — create, read, update, delete, configure |
+| `editor` | Create and update content; cannot delete or configure the system |
+| `viewer` | Read-only access to published content |
+
+<Note>
+  Authorization logic lives exclusively in NestJS Guards and route decorators. Controllers must never contain `if (user.role === ...)` checks. This keeps the authorization model consistent and auditable.
+</Note>
+
+## Security Rules
+
+<Warning>
+  Never trust client-supplied data. All inputs must be validated via DTOs and sanitized before processing.
+</Warning>
+
+The following rules are non-negotiable and apply to every module in the platform:
+
+- **All endpoints require authentication** unless explicitly decorated as public with `@Public()`
+- **DTOs are validated** with `class-validator` on every mutating request
+- **No secrets in source code** — all sensitive values must come from environment variables
+- **Tokens are never logged** — neither access tokens nor refresh tokens appear in any log output
+- **Soft delete for audit preservation** — records are never physically removed; `deletedAt` is set instead, maintaining a full audit trail for compliance purposes
+- **No `any` in TypeScript** — strict typing is enforced across the entire codebase (`strict: true`)
+- **No business logic in controllers** — controllers route requests; services own the logic
+
+## Environment Variables
+
+The following environment variables must be configured before starting the backend. All values should be stored in `.env` (never committed to version control).
+
+```env
+JWT_SECRET=your-secret-key
+JWT_REFRESH_SECRET=your-refresh-secret
+JWT_EXPIRES_IN=15m
+JWT_REFRESH_EXPIRES_IN=7d
+```
+
+<Tip>
+  Use a cryptographically secure random string of at least 64 characters for both `JWT_SECRET` and `JWT_REFRESH_SECRET`. You can generate one with `openssl rand -hex 64`.
+</Tip>
+
+## Related Pages
+
+- [Architecture Overview](/architecture/overview) — How authentication fits into the broader module system
+- [API Conventions](/dev/api-conventions) — Request/response formats and error codes
+- [Deployment](/dev/deployment) — How environment variables are managed in production

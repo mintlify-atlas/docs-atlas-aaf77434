@@ -1,20 +1,87 @@
 ---
-title: "Introduction"
-description: "Welcome to your project"
+title: "SSA Health Platform: Institutional Health CMS"
+sidebarTitle: "Home"
+description: "The SSA Health Platform centralizes the creation, management, and distribution of official public health information for the Jurisdicción Sanitaria de Huejutla de Reyes."
 ---
 
-Write a short description of your product here. What it does, who it's for, and what they can accomplish with it.
+The SSA Health Platform is a specialized Content Management System built for the public health sector. It enables institutional staff to create and publish authoritative health information—news, disease guides, campaigns, and infographics—and distribute it automatically across social media channels and an AI-powered chatbot, all from a single administrative interface.
 
-<Tip>
-  Ready to make this your own? Start by editing this page. Update your `docs.json` file to customize your site. Then fill out the [Quickstart](/quickstart) page.
-</Tip>
+<CardGroup cols={2}>
+  <Card title="Quickstart" icon="rocket" href="/quickstart">
+    Set up the platform locally and make your first content publish in minutes
+  </Card>
+  <Card title="Architecture" icon="building" href="/architecture/overview">
+    Understand the Clean Architecture, Modular Monolith, and DDD Lite design
+  </Card>
+  <Card title="Modules Reference" icon="cubes" href="/modules/cms-overview">
+    Explore CMS, Multimedia, Timeline, Social Media, and Chatbot modules
+  </Card>
+  <Card title="Developer Guide" icon="code" href="/dev/stack">
+    Tech stack, conventions, testing strategy, and deployment guide
+  </Card>
+</CardGroup>
 
-<Card title="Quickstart" icon="rocket" href="/quickstart">
-  This card links to the quickstart page in your project.
-</Card>
-<Card title="Components" icon="puzzle-piece" href="https://mintlify.com/docs/components">
-  Add cards, callouts, steps, tabs, and more to design and structure your pages.
-</Card>
-<Card title="Settings" icon="gear" href="https://mintlify.com/docs/organize/settings">
-  Set your site name, branding, and navigation in the `docs.json` file.
-</Card>
+## What the Platform Does
+
+The SSA Health Platform solves a core institutional problem: health information is scattered, unstructured, and hard to reach. The platform brings everything together around a single goal—**publish reliable information**.
+
+<CardGroup cols={3}>
+  <Card title="Content CMS" icon="newspaper" href="/modules/cms-overview">
+    Manage news, disease guides, campaigns, events, FAQs, and institutional documents
+  </Card>
+  <Card title="Multimedia" icon="photo-film" href="/modules/multimedia">
+    Centralized image, video, PDF, and audio library with zero file duplication
+  </Card>
+  <Card title="AI Chatbot" icon="robot" href="/modules/chatbot">
+    RAG-based chatbot that answers population queries directly from CMS data
+  </Card>
+  <Card title="Social Publishing" icon="share-nodes" href="/modules/social-media">
+    Publish to Facebook, Instagram, X, TikTok, and YouTube via adapter pattern
+  </Card>
+  <Card title="Historical Timeline" icon="timeline" href="/modules/timeline">
+    Administrable timeline of institutional events with multimedia attachments
+  </Card>
+  <Card title="Security" icon="shield-halved" href="/architecture/authentication">
+    JWT + Refresh Tokens, HttpOnly Cookies, Argon2 password hashing
+  </Card>
+</CardGroup>
+
+## Getting Started
+
+<Steps>
+  <Step title="Read the architecture overview">
+    Understand the Clean Architecture principles and module boundaries before writing any code. See [Architecture Overview](/architecture/overview).
+  </Step>
+  <Step title="Set up your environment">
+    Install dependencies and configure your PostgreSQL database, then start both the React frontend and NestJS backend. Follow the [Quickstart](/quickstart).
+  </Step>
+  <Step title="Explore the modules">
+    Browse the [Modules](/modules/cms-overview) section to understand each feature area—CMS, Multimedia, Timeline, Social Media, and the AI Chatbot.
+  </Step>
+  <Step title="Review conventions">
+    Before contributing code, read [Coding Conventions](/dev/conventions) and [Testing Strategy](/dev/testing) to ensure consistency across the codebase.
+  </Step>
+</Steps>
+
+## Product Principles
+
+The platform is built around eight permanent principles that guide every technical and product decision:
+
+<AccordionGroup>
+  <Accordion title="Information must be reliable">
+    Every piece of content published through the platform carries institutional authority. Accuracy is non-negotiable.
+  </Accordion>
+  <Accordion title="Language must be clear">
+    Content must be written for the general population—not for health professionals. Simple, direct language is always preferred.
+  </Accordion>
+  <Accordion title="Prevention has priority">
+    Preventive health campaigns and disease guides take precedence over reactive content in both surfacing and scheduling.
+  </Accordion>
+  <Accordion title="Technology is a means, not an end">
+    Every architectural decision must serve the mission of publishing reliable information, not optimize for technical elegance alone.
+  </Accordion>
+</AccordionGroup>
+
+<Note>
+  The full product vision, scope, principles, and user personas are documented in the [Product](/product/vision) section. Read these before making architectural or feature decisions.
+</Note>
