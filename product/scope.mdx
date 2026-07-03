@@ -1,7 +1,7 @@
 ---
 title: "Platform Scope: Features, Boundaries, and Deliverables"
 sidebarTitle: "Scope"
-description: "What the SSA Health Platform includes, what it explicitly excludes, and how feature scope was defined during product discovery."
+description: "What the SSA Health Platform includes, what it explicitly excludes, and how feature scope was determined during the product discovery phase."
 ---
 
 A well-defined scope is the boundary between a focused, deliverable product and an open-ended initiative that never ships. This document records the agreed scope of the SSA Health Platform as determined during the product discovery phase — what the system will do, what it will manage, where it will deploy, and what it will deliberately not do in its first version. Every feature listed here was validated against the platform's core objective: **publish reliable information**. Features that do not serve that objective were deferred or excluded. Teams working on architecture, domain modelling, or implementation must treat this document as a hard constraint — expanding scope requires a formal architectural decision, not an informal agreement.
@@ -11,28 +11,28 @@ A well-defined scope is the boundary between a focused, deliverable product and 
 ## In Scope — Core Features
 
 <CardGroup cols={2}>
-  <Card title="Content Management System (CMS)" icon="newspaper" href="modules/cms-overview">
+  <Card title="Content Management System (CMS)" icon="newspaper" href="/modules/cms-overview">
     Full lifecycle management of all institutional content types: News, Diseases, Campaigns, Programs, Events, Announcements (*Comunicados*), Notices (*Avisos*), Infographics, Documents, FAQs, and Institutional Information. Includes rich-text editing via Tiptap, content versioning, publication scheduling, and workflow controls.
   </Card>
-  <Card title="Multimedia Management" icon="photo-film" href="modules/multimedia">
+  <Card title="Multimedia Management" icon="photo-film" href="/modules/multimedia">
     A centralized media library for all digital assets used across the platform. Manages images, videos, PDFs, and audio files. Supports upload, organization, tagging, and reuse of assets across multiple content items.
   </Card>
-  <Card title="Historical Timeline" icon="timeline" href="modules/timeline">
+  <Card title="Historical Timeline" icon="timeline" href="/modules/timeline">
     A structured chronological record of institutional events, campaigns, and health milestones. Allows the population to explore the jurisdiction's public health history and provides institutional memory for researchers and authorities.
   </Card>
-  <Card title="AI Chatbot (RAG)" icon="robot" href="modules/chatbot">
+  <Card title="AI Chatbot (RAG)" icon="robot" href="/modules/chatbot">
     A conversational assistant powered by Retrieval-Augmented Generation (RAG). The chatbot answers health questions by retrieving relevant content from the platform's own knowledge base and passing it to an external LLM. The platform never trains its own AI model.
   </Card>
-  <Card title="Social Media Publishing" icon="share-nodes" href="modules/social-media">
+  <Card title="Social Media Publishing" icon="share-nodes" href="/modules/social-media">
     Integrated publishing of platform content to external social media channels. Supports scheduled publication, republication of existing content, and multi-channel distribution — all originating from the CMS as the single source of truth.
   </Card>
-  <Card title="Authentication & Authorization" icon="lock" href="architecture/authentication">
+  <Card title="Authentication & Authorization" icon="lock" href="/architecture/authentication">
     Secure role-based access control for all internal users. Authentication via JWT with refresh tokens and Argon2 password hashing. Roles include Content Administrator, Multimedia Manager, System Administrator, and Social Media Publisher.
   </Card>
-  <Card title="Site Administration" icon="sliders" href="architecture/overview">
+  <Card title="Site Administration" icon="sliders" href="/architecture/overview">
     Platform-level configuration managed by the System Administrator: global settings, navigation menus, banners, user management, role assignment, and a full audit log for all content and configuration changes.
   </Card>
-  <Card title="Search & SEO" icon="magnifying-glass" href="architecture/modules">
+  <Card title="Search & SEO" icon="magnifying-glass" href="/architecture/modules">
     Full-text search across all published content types. Structured metadata and SEO-optimized output for all public-facing pages, ensuring institutional content is discoverable through external search engines.
   </Card>
 </CardGroup>

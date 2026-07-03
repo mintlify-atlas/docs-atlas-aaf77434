@@ -1,7 +1,7 @@
 ---
 title: "Historical Timeline: Administrable Institutional History"
 sidebarTitle: "Timeline"
-description: "How the SSA Health Platform manages a chronological timeline of institutional health events — each event is a fully administrable entity with multimedia support."
+description: "How the SSA Health Platform maintains a structured, administrable chronological record of public-health events with multimedia support."
 ---
 
 The Timeline module preserves the institutional memory of the Jurisdicción Sanitaria de Huejutla de Reyes by maintaining a structured, administrable chronological record of significant public-health events. Rather than hard-coding historical milestones into static pages, every entry is a first-class database entity that administrators can create, enrich, categorise, and retire through the same CMS workflow used for all other content. This design ensures the record stays accurate, grows over time, and can be searched and filtered programmatically — both by the public portal and by the AI chatbot.
@@ -48,13 +48,13 @@ model TimelineEvent {
 
 ## API Reference
 
-All endpoints follow the platform's REST conventions. Requests to mutating endpoints (`POST`, `PUT`, `DELETE`) require a valid JWT bearer token.
+All endpoints follow the platform's REST conventions. Requests to mutating endpoints (`POST`, `PATCH`, `DELETE`) require a valid JWT bearer token.
 
 ```http
 GET    /timeline
 GET    /timeline/:id
 POST   /timeline
-PUT    /timeline/:id
+PATCH  /timeline/:id
 DELETE /timeline/:id
 ```
 
@@ -94,12 +94,12 @@ A successful creation returns `201 Created` with the full event object, includin
 ### Update a Timeline Event
 
 ```http
-PUT /timeline/:id
+PATCH /timeline/:id
 Content-Type: application/json
 Authorization: Bearer <token>
 ```
 
-All fields are optional in a `PUT` body; only the fields provided are updated. The `updatedAt` and `updatedBy` columns are set automatically by the service layer.
+All fields are optional in a `PATCH` body; only the fields provided are updated. The `updatedAt` and `updatedBy` columns are set automatically by the service layer.
 
 ### Delete a Timeline Event
 

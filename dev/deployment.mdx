@@ -1,5 +1,5 @@
 ---
-title: "Deploying the SSA Health Platform"
+title: "SSA Health Platform Deployment Guide and Checklist"
 sidebarTitle: "Deployment"
 description: "How to deploy the SSA Health Platform — environment configuration, database setup, cloud provider options, and production checklist."
 ---
@@ -206,3 +206,20 @@ If any dependency is unreachable, the endpoint returns `HTTP 503` with the affec
 - [ ] Monitoring and alerting are configured (uptime checks, error rate thresholds)
 - [ ] Application logs are being collected and retained (not just written to stdout and lost)
 - [ ] A rollback plan is documented and the previous image or build artifact is retained
+
+## Related Pages
+
+<CardGroup cols={2}>
+  <Card title="Tech Stack" href="dev/stack">
+    Library choices, versions, and rationale for the full platform stack.
+  </Card>
+  <Card title="Testing Strategy" href="dev/testing">
+    How the CI pipeline runs unit and integration tests before every deployment.
+  </Card>
+  <Card title="API Conventions" href="dev/api-conventions">
+    REST endpoint patterns, authentication, and Swagger documentation setup.
+  </Card>
+  <Card title="Architecture Overview" href="architecture/overview">
+    Modular monolith structure, layers, and the design principles behind them.
+  </Card>
+</CardGroup>

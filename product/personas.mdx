@@ -1,5 +1,5 @@
 ---
-title: "User Personas and Organizational Actors"
+title: "Platform Personas: Content Roles and Organizational Actors"
 sidebarTitle: "Personas"
 description: "The user personas and organizational actors of the SSA Health Platform — who creates content, who approves it, and who consumes it."
 ---
@@ -21,22 +21,22 @@ The personas documented here do not describe demographic segments or marketing a
 Internal personas are roles held by platform staff — the people responsible for creating, managing, and publishing institutional health knowledge. They interact with the CMS, the media library, the administration panel, and the social media publishing tools. All internal personas require authentication and are subject to role-based access control.
 
 <CardGroup cols={2}>
-  <Card title="Content Administrator" icon="pen-nib" href="modules/cms-overview">
+  <Card title="Content Administrator" icon="pen-nib" href="/modules/cms-overview">
     **Creates and publishes all content types through the CMS.**
 
     The Content Administrator is the primary operator of the platform. This role creates, edits, schedules, and publishes content across all types: news, diseases, campaigns, programs, events, announcements, notices, infographics, documents, FAQs, and institutional information. The Content Administrator does not originate the knowledge — they are the institutional role responsible for transforming verified health information into structured, publishable content. They operate within the content workflow and are subject to review and approval rules defined by the institution.
   </Card>
-  <Card title="Multimedia Manager" icon="photo-film" href="modules/multimedia">
+  <Card title="Multimedia Manager" icon="photo-film" href="/modules/multimedia">
     **Manages the media library — uploads, organizes, and governs all digital assets.**
 
     The Multimedia Manager maintains the centralized media library. This role uploads images, videos, PDFs, and audio files; applies metadata and tags; organizes assets into collections; and ensures that all media assets used across content types meet the platform's editorial and technical standards. The Multimedia Manager does not publish content directly but ensures that the visual resources required by the Content Administrator are available, named correctly, and traceable to their source.
   </Card>
-  <Card title="System Administrator" icon="gear" href="architecture/authentication">
+  <Card title="System Administrator" icon="gear" href="/architecture/authentication">
     **Manages platform configuration, users, roles, menus, banners, and the audit log.**
 
     The System Administrator is responsible for the operational health and governance of the platform itself. This role manages user accounts and role assignments, configures global platform settings, controls navigation menus and homepage banners, and monitors the audit log for all content and configuration changes. The System Administrator does not create health content — this role governs the infrastructure within which content is created and published. It is the highest-privilege internal role and must be held by a technically qualified staff member.
   </Card>
-  <Card title="Social Media Publisher" icon="share-nodes" href="modules/social-media">
+  <Card title="Social Media Publisher" icon="share-nodes" href="/modules/social-media">
     **Schedules and publishes platform content to external social media channels.**
 
     The Social Media Publisher operates the outbound distribution layer of the platform. This role selects content that has been published to the CMS, configures it for specific social media channels (adapting format, copy, and media as needed), schedules posts, and monitors publication status. The Social Media Publisher does not create original content — they distribute content that already exists in the CMS. The canonical source of all published material remains the platform; the social channels are distribution mechanisms only (DA-005).
@@ -64,22 +64,22 @@ External personas are the audiences the platform serves — the people who consu
 Organizational Actors are institutions — not individual users — that participate in the platform's knowledge ecosystem. They are the sources from which institutional health knowledge originates, or the partners with whom the jurisdiction coordinates in producing and distributing that knowledge. Organizational Actors are not user accounts. They are represented in content metadata as attribution references and source identifiers.
 
 <CardGroup cols={2}>
-  <Card title="Jurisdicción Sanitaria de Huejutla de Reyes" icon="building" href="product/vision">
+  <Card title="Jurisdicción Sanitaria de Huejutla de Reyes" icon="building" href="/product/vision">
     **Primary institution. Owner and publisher of all platform content.**
 
     The Jurisdicción Sanitaria is the institutional authority behind the platform. All content published under the platform's name is either produced directly by the jurisdiction or has been validated and approved by it before publication. The jurisdiction bears responsibility for the accuracy and timeliness of everything published.
   </Card>
-  <Card title="Secretaría de Salud de Hidalgo" icon="building-columns" href="product/scope">
+  <Card title="Secretaría de Salud de Hidalgo" icon="building-columns" href="/product/scope">
     **Upstream content source. State-level health authority.**
 
     The Secretaría de Salud de Hidalgo is the state-level health authority that sets policy, produces official health guidelines, and coordinates regional campaigns. It is an upstream source of validated health content that the Jurisdicción Sanitaria adapts and publishes for its local population.
   </Card>
-  <Card title="OMS / OPS" icon="earth-americas" href="product/vision">
+  <Card title="OMS / OPS" icon="earth-americas" href="/product/vision">
     **International health reference sources.**
 
     The World Health Organization (OMS) and the Pan American Health Organization (OPS) provide international disease surveillance data, global health guidelines, and evidence-based protocols. Content originating from these sources must be attributed explicitly and localised for the jurisdiction's context before publication.
   </Card>
-  <Card title="Local Governments" icon="landmark" href="product/scope">
+  <Card title="Local Governments" icon="landmark" href="/product/scope">
     **Coordination partners in health program delivery.**
 
     Municipal governments within the jurisdiction coordinate with the Jurisdicción Sanitaria on the delivery of vaccination programs, health fairs, and community prevention campaigns. They may contribute local event information and serve as distribution partners for platform-published campaign materials in their communities.

@@ -1,5 +1,5 @@
 ---
-title: "REST API Design Conventions and Patterns"
+title: "SSA Health Platform REST API Conventions and Patterns"
 sidebarTitle: "API Conventions"
 description: "The REST API conventions of the SSA Health Platform — URL patterns, authentication headers, pagination, error responses, and Swagger documentation."
 ---
@@ -202,3 +202,20 @@ Key decorator conventions used across the project:
 | `@ApiParam({ name, type })` | Documents path parameters |
 
 Response DTOs decorated with `@ApiProperty()` are reflected automatically, giving consumers a full schema for every request and response object directly in the browser.
+
+## Related Pages
+
+<CardGroup cols={2}>
+  <Card title="Tech Stack" href="dev/stack">
+    Library choices, versions, and rationale for the full platform stack.
+  </Card>
+  <Card title="Coding Conventions" href="dev/conventions">
+    Naming rules, file structure, TypeScript standards, and Git commit format.
+  </Card>
+  <Card title="Testing Strategy" href="dev/testing">
+    Unit and integration testing patterns for services, controllers, and DTOs.
+  </Card>
+  <Card title="Deployment" href="dev/deployment">
+    Environment configuration, database setup, and production checklist.
+  </Card>
+</CardGroup>

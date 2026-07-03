@@ -1,5 +1,5 @@
 ---
-title: "CMS Module: Institutional Content Management"
+title: "SSA Health Platform CMS: Content Management Module"
 sidebarTitle: "CMS Overview"
 description: "Overview of the SSA CMS module — create, manage, and publish all institutional content types from a single administrative interface."
 ---
@@ -85,7 +85,7 @@ The CMS uses [Tiptap](https://tiptap.dev/) as its rich-text editor, providing a 
 
 The following formatting features are supported in the editor:
 
-- **Bold**, *italic*, <u>underline</u>, ~~strikethrough~~
+- **Bold**, *italic*, underline, ~~strikethrough~~
 - Headings H1 through H6
 - Ordered and unordered lists
 - Tables (with resizable columns)
@@ -117,7 +117,7 @@ The CMS exposes a standard set of REST endpoints under `/content`. All mutation 
 GET    /content?type=news&page=1&limit=20
 POST   /content
 GET    /content/:id
-PUT    /content/:id
+PATCH  /content/:id
 DELETE /content/:id
 POST   /content/:id/publish
 POST   /content/:id/archive

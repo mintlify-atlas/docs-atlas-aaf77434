@@ -1,7 +1,7 @@
 ---
 title: "Database Design: PostgreSQL, Prisma, and pgvector"
 sidebarTitle: "Database"
-description: "The SSA Health Platform's database strategy — PostgreSQL with pgvector for AI embeddings, Prisma ORM for type-safe queries, soft deletes, and audit fields."
+description: "PostgreSQL, Prisma ORM, and pgvector power the SSA Platform — covering soft deletes, universal audit fields, and semantic search for the RAG chatbot."
 ---
 
 The SSA Health Platform follows a domain-first design philosophy: the business domain is modeled and fully understood before any database schema is written. This means tables and columns are a consequence of the domain model, not its driver. Prisma ORM sits between the application and PostgreSQL, acting as the single source of truth for the schema — every structural change flows through a Prisma migration, never through manual SQL edits. On top of the relational foundation, the `pgvector` extension adds native vector similarity search to PostgreSQL, enabling the AI chatbot to perform semantic retrieval over CMS content without an external vector database.
@@ -110,10 +110,10 @@ CREATE EXTENSION IF NOT EXISTS vector;
 
 ```prisma
 model ContentEmbedding {
-  id        String                      @id @default(uuid())
+  id        String                     @id @default(uuid())
   contentId String
-  embedding Unsupported("vector(1536)")
-  createdAt DateTime                    @default(now())
+  embedding Unsupported("vector(384)") // dimension matches the chosen embedding model
+  createdAt DateTime                   @default(now())
 }
 ```
 
@@ -122,7 +122,7 @@ model ContentEmbedding {
     An editor publishes a news article, disease page, or campaign through the CMS.
   </Step>
   <Step title="Embedding is generated">
-    The publishing workflow calls an embedding model (e.g., OpenAI `text-embedding-3-small`) to convert the content into a 1536-dimension vector.
+    The publishing workflow calls an external embedding model via API to convert the content into a dense vector representation.
   </Step>
   <Step title="Vector is stored">
     The vector is persisted in the `ContentEmbedding` table, linked to the content record by `contentId`.
@@ -162,9 +162,17 @@ These principles govern every schema decision in the platform:
 - **No cross-module direct queries** — Modules do not query other modules' tables directly; they call the owning module's service or repository
 - **Indexes on foreign keys** — All foreign key columns carry an index to prevent full-table scans in join-heavy operations
 
-## Related Pages
-
-- [Architecture Overview](/architecture/overview) — How the database layer fits into the modular monolith
-- [Domain Model](/architecture/domain-model) — Entity diagrams and relationships
-- [Chatbot Module](/modules/chatbot) — How pgvector is used in the RAG pipeline
-- [Development Stack](/dev/stack) — Full technology decisions and rationale
+<CardGroup cols={2}>
+  <Card title="Architecture Overview" icon="layer-group" href="architecture/overview">
+    How the database layer fits into the modular monolith and Clean Architecture.
+  </Card>
+  <Card title="Domain Model" icon="sitemap" href="architecture/domain-model">
+    Entity relationships and the Content abstraction that drives the schema design.
+  </Card>
+  <Card title="Chatbot Module" icon="robot" href="modules/chatbot">
+    How pgvector powers semantic similarity search in the RAG pipeline.
+  </Card>
+  <Card title="Development Stack" icon="wrench" href="dev/stack">
+    Full technology decisions, versions, and rationale for the platform.
+  </Card>
+</CardGroup>

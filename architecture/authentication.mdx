@@ -180,8 +180,14 @@ JWT_REFRESH_EXPIRES_IN=7d
   Use a cryptographically secure random string of at least 64 characters for both `JWT_SECRET` and `JWT_REFRESH_SECRET`. You can generate one with `openssl rand -hex 64`.
 </Tip>
 
-## Related Pages
-
-- [Architecture Overview](/architecture/overview) — How authentication fits into the broader module system
-- [API Conventions](/dev/api-conventions) — Request/response formats and error codes
-- [Deployment](/dev/deployment) — How environment variables are managed in production
+<CardGroup cols={3}>
+  <Card title="Architecture Overview" icon="layer-group" href="architecture/overview">
+    How authentication fits into the broader modular monolith and Clean Architecture layers.
+  </Card>
+  <Card title="API Conventions" icon="code" href="dev/api-conventions">
+    Request and response formats, HTTP status codes, and error handling across the platform.
+  </Card>
+  <Card title="Deployment" icon="rocket" href="dev/deployment">
+    How environment variables, secrets, and token configuration are managed in production.
+  </Card>
+</CardGroup>

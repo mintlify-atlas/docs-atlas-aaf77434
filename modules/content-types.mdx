@@ -1,7 +1,7 @@
 ---
-title: "Content Types: Structure of Every CMS Entity"
+title: "Content Types Reference: Every SSA CMS Entity Explained"
 sidebarTitle: "Content Types"
-description: "Detailed reference for all content types in the SSA CMS — their shared base fields, type-specific fields, and how they relate to the Content domain abstraction."
+description: "All content types in the SSA CMS — shared base fields, type-specific extensions, and their relationship to the unified Content domain model."
 ---
 
 The `Content` abstraction is the architectural cornerstone of the SSA CMS. Rather than building independent, disconnected models for news, diseases, campaigns, and every other entity type, the platform defines a single base content structure that all types extend. This design keeps the data model lean, avoids duplicated logic for status management, SEO, tagging, and soft-deletion, and allows cross-cutting concerns — like the chatbot's indexing pipeline and the social media publisher — to work uniformly across every content type without special-casing each one.

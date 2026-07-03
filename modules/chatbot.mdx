@@ -1,7 +1,7 @@
 ---
 title: "AI Chatbot: RAG-Powered Health Information Assistant"
 sidebarTitle: "Chatbot"
-description: "How the SSA Health Platform's chatbot uses Retrieval Augmented Generation and pgvector to answer population queries from live CMS data — without training a custom model."
+description: "How the SSA Health Platform chatbot uses RAG and pgvector to answer population queries from live CMS data without training a custom model."
 ---
 
 The Chatbot module gives the general population a natural-language interface to the Jurisdicción Sanitaria's entire knowledge base. Instead of searching menus or reading long documents, a user can type a plain question — in Spanish — and receive a concise, sourced answer drawn directly from official CMS content. No custom model is trained; the system's intelligence comes from combining PostgreSQL's `pgvector` extension for semantic search with an external large-language-model (LLM) API for fluent response generation. This means the chatbot's knowledge is always current: the moment an editor publishes or updates an article, it becomes available to the chatbot without any manual retraining step.
@@ -195,7 +195,7 @@ Health information carries a higher-than-average responsibility for accuracy. Th
     Every response includes the source content items with their similarity scores. Users can follow the link to read the full official document and verify the answer.
   </Card>
   <Card title="Medical disclaimer" icon="triangle-exclamation">
-    Every response appended with a disclaimer reminding the user that the chatbot is an information assistant, not a medical professional, and directing them to consult a health provider for personal medical decisions.
+    Every response is appended with a disclaimer reminding the user that the chatbot is an information assistant, not a medical professional, and directing them to consult a health provider for personal medical decisions.
   </Card>
 </CardGroup>
 

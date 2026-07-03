@@ -1,7 +1,7 @@
 ---
-title: "SSA Platform Architecture: Clean Modular Monolith"
+title: "SSA Health Platform Architecture: Clean Modular Monolith"
 sidebarTitle: "Architecture Overview"
-description: "Overview of the SSA Health Platform's Clean Architecture, Modular Monolith structure, DDD Lite approach, and the quality priorities that guide every decision."
+description: "Overview of the SSA Health Platform's Clean Architecture, Modular Monolith structure, and the quality priorities that govern every decision."
 ---
 
 The SSA Health Platform is architected as a **Clean Modular Monolith** — a single deployable unit where each feature area lives in a fully self-contained module, with hard boundaries enforced between them. This design was chosen deliberately: it gives the platform the operational simplicity of a monolith (single deployment, shared database, straightforward debugging) while preserving the structural discipline needed for a system that must be maintained and extended over a decade by staff and teams who may change over time. Every architectural decision starts from domain understanding, not from framework convenience — code is never written until the problem, the domain, and the interfaces are clearly defined.
@@ -53,7 +53,7 @@ When implementation decisions involve a trade-off, this ordered list resolves th
 
 All inter-module communication happens through public services or interfaces. Modules never import internal files from one another. This boundary is the structural guarantee that allows any module to be modified, tested, or eventually extracted without cascading changes across the codebase.
 
-```
+```text
 ┌─────────────────────────────────────────────┐
 │              SSA Platform                   │
 │                                             │
@@ -87,7 +87,7 @@ The entire domain of the SSA Health Platform revolves around a single central co
 
 All content types derive from a common Content base entity that captures shared fields — identifier, title, publication status, author, timestamps, soft-delete markers, and multimedia associations:
 
-```
+```text
 Content (base)
 ├── News            (noticias)
 ├── Disease         (enfermedades)
@@ -120,7 +120,7 @@ The platform follows a strict phase-ordered development methodology. No code is 
 
 The mandated order is:
 
-```
+```text
 Vision → Scope → Domain → Architecture → Database → API → Implementation
 ```
 

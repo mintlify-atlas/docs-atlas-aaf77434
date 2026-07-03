@@ -1,7 +1,7 @@
 ---
 title: "File Storage Architecture: Local and Cloud Providers"
 sidebarTitle: "Storage"
-description: "How the SSA Health Platform abstracts file storage behind a StorageProvider interface, supporting local filesystem, S3, Azure Blob, and Google Cloud Storage."
+description: "How the SSA Platform isolates file storage behind a StorageProvider interface, enabling switches between local filesystem, S3, Azure Blob, and GCS."
 ---
 
 From the first day of development, the SSA Health Platform treats file storage as an external dependency — not a built-in capability. By routing all file operations through a `StorageProvider` interface, the platform eliminates vendor lock-in at the infrastructure level: a developer running the system locally uses the filesystem; a production deployment in AWS uses S3; a future migration to Azure changes a single environment variable, not a single line of business logic. The Multimedia Module, CMS, and any other module that handles files are completely unaware of where or how files are physically stored. This separation is enforced as an architectural constraint, not merely a convention.
@@ -52,14 +52,14 @@ The platform ships with four concrete implementations of `StorageProvider`. The 
   <Card title="LocalStorageProvider" icon="hard-drive">
     Writes files to the local filesystem under the configured path. Suitable for local development and on-premise servers where cloud storage is not available. Files are served as static assets by NestJS.
   </Card>
-  <Card title="S3StorageProvider" icon="aws">
-    Uploads files to an Amazon S3 bucket using the AWS SDK. Supports presigned URLs, lifecycle policies, and CloudFront CDN integration. The recommended provider for AWS-hosted deployments.
+  <Card title="S3StorageProvider" icon="cloud-arrow-up">
+    Uploads files to an Amazon S3 bucket using the AWS SDK. The recommended provider for AWS-hosted production deployments.
   </Card>
-  <Card title="AzureBlobStorageProvider" icon="microsoft">
-    Stores files in an Azure Blob Storage container using the Azure SDK. Compatible with Azure CDN and managed identity authentication. Use for deployments in the Azure ecosystem.
+  <Card title="AzureBlobStorageProvider" icon="cloud-arrow-up">
+    Stores files in an Azure Blob Storage container using the Azure SDK. Use for deployments in the Azure ecosystem.
   </Card>
-  <Card title="GCSStorageProvider" icon="google">
-    Uploads files to a Google Cloud Storage bucket using a service account key file. Compatible with Cloud CDN and Workload Identity Federation. Use for deployments on Google Cloud Platform.
+  <Card title="GCSStorageProvider" icon="cloud-arrow-up">
+    Uploads files to a Google Cloud Storage bucket using a service account key file. Use for deployments on Google Cloud Platform.
   </Card>
 </CardGroup>
 
@@ -126,7 +126,7 @@ The platform accepts the following file types through the Multimedia Module. Upl
 | **Images** | JPEG, PNG, WebP, SVG |
 | **Videos** | MP4, WebM |
 | **Documents** | PDF |
-| **Audio** | MP3, WAV, OGG |
+| **Audio** | MP3, OGG |
 
 <Note>
   MIME type validation is performed server-side on the binary content of the file, not on the filename extension. Renaming a `.exe` to `.jpg` will not bypass validation.
@@ -157,8 +157,14 @@ export class MultimediaService {
   Never access storage directly in services or controllers. Always inject and use the `StorageProvider` interface. Direct calls to `fs`, `@aws-sdk/client-s3`, or any cloud SDK bypass the abstraction layer and break provider portability.
 </Warning>
 
-## Related Pages
-
-- [Multimedia Module](/modules/multimedia) — How `MediaAsset` records are managed and reused across content
-- [Architecture Overview](/architecture/overview) — Where storage fits in the modular monolith
-- [Deployment](/dev/deployment) — Configuring storage providers in production environments
+<CardGroup cols={3}>
+  <Card title="Multimedia Module" icon="photo-film" href="modules/multimedia">
+    How `MediaAsset` records are managed, deduplicated, and reused across content.
+  </Card>
+  <Card title="Architecture Overview" icon="layer-group" href="architecture/overview">
+    Where the storage abstraction fits within the Clean Architecture layers.
+  </Card>
+  <Card title="Deployment" icon="rocket" href="dev/deployment">
+    Configuring storage provider environment variables in production environments.
+  </Card>
+</CardGroup>
